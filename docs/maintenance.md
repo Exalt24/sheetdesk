@@ -51,6 +51,8 @@ Columns are read by position, so a new column goes at the end.
 | `emailed_at` | when the client was emailed. Empty means the client has not been emailed, for example after a "Send to me first" preview |
 | `updated_at` | when the PDF was last built |
 
+**Mailchimp Log** has one row per lead that Mailchimp took: `client`, `lead_id`, `member_hash` (the MD5 of the lowercased email), `status` (what Mailchimp answered) and `pushed_at`. Push leads to Mailchimp skips a lead that has a row here. Delete a row to send that lead again, which updates the member and adds no second one.
+
 **Job Log** has one row per finished job: `job`, `run` (the month for a month close, `job-<start time>` for the bulk job), `started_at`, `ended_at`, `rows_done` and a `note`. For a month close the note is `complete`, or `pending:` and the clients still waiting. Run the close again to finish those.
 
 Months such as `2026-10` are written as text in both logs and in the summary tabs. Sheets would otherwise turn them into dates.
@@ -69,6 +71,7 @@ Open the editor, Project settings, Script properties. The properties are listed 
 | `REPORT_CC` | optional, one address. Copied on every email to a client. Also receives "Send to me first" previews when Google gives no address for the person running the script |
 | `AD_API_BASE` | optional. The ad platform base URL. Without it the stand-in host `https://ads.example.test` is used, and that host exists only in the tests |
 | `AD_API_KEY` | needed to pull ad costs |
+| `MAILCHIMP_API_KEY`, `MAILCHIMP_AUDIENCE_ID` | needed to push leads to Mailchimp: the key (it ends with a dash and a data center such as `us21`) and the audience id. See [mailchimp.md](mailchimp.md) |
 | `SPREADSHEET_ID` | only for a script that is not bound to the Sheet |
 | `REPORT_FOLDER_ID`, `REPORT_TEMPLATE_ID`, `INTAKE_FORM_ID` | made by the script. Delete one to make a new folder, template or form |
 | `BULK_CURSOR` | internal. Where the bulk job stands |
@@ -90,7 +93,7 @@ To drop a job that is stuck: in Project settings delete the `BULK_CURSOR` proper
 | `drive` | copy the template, save the PDF, trash the working copy and the older PDF. The reference lists no narrower scope for these calls |
 | `script.send_mail` | email the report and the intake confirmation with `MailApp.sendEmail` |
 | `forms` | create the intake form |
-| `script.external_request` | call the ad platform and the rates API |
+| `script.external_request` | call the ad platform, the rates API and Mailchimp |
 | `script.scriptapp` | create the form trigger and the bulk job triggers |
 | `script.container.ui` | the menu, the sidebar and the dialog |
 | `userinfo.email` | find the address of the person running the script for "Send to me first" |

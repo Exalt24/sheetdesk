@@ -18,7 +18,8 @@ function onOpen() {
     .addItem('Rebuild summaries', 'menuRebuildSummaries')
     .addSubMenu(ui.createMenu('Data')
       .addItem('Pull ad costs', 'menuSyncAdCosts')
-      .addItem('Pull currency rates', 'menuSyncRates'))
+      .addItem('Pull currency rates', 'menuSyncRates')
+      .addItem('Push leads to Mailchimp', 'menuPushLeadsToMailchimp'))
     .addSeparator()
     .addItem('Set up', 'menuSetUp')
     .addToUi();
@@ -283,4 +284,45 @@ function dialogConfirmMonthClose(month, acknowledgeLeftOut) {
   if (r.noAddress) out.noAddress = r.noAddress;
   if (r.unknownStatus) out.unknownStatus = r.unknownStatus;
   return out;
+}
+
+/**
+ * Up to five names from a list, then how many more.
+ * @param {string[]} names
+ * @return {string}
+ */
+function namesUpToFive_(names) {
+  return names.slice(0, 5).join(', ') + (names.length > 5 ? ' and ' + (names.length - 5) + ' more' : '');
+}
+
+/**
+ * The toast text for Push leads to Mailchimp: how many went and how many were there already, then, only
+ * when there is something to say, the refused leads with Mailchimp's own title and detail, the skipped
+ * leads with the reason, the members that are not subscribed, and the leads the time budget did not reach.
+ * @param {{pushed: number, alreadyPushed: number, notSubscribed: number,
+ *   skipped: Array<{lead_id: string, client: string, reason: string}>,
+ *   refused: Array<{lead_id: string, client: string, title: string, detail: string}>, left: number}} r result of pushLeadsToMailchimp
+ * @return {string}
+ */
+function mailchimpMessage_(r) {
+  const more = [];
+  if (r.refused.length) {
+    more.push(r.refused.length + ' refused by Mailchimp: ' + namesUpToFive_(r.refused.map(function (x) {
+      return x.lead_id + ' of ' + x.client + ' (' + x.title + (x.detail ? ': ' + x.detail : '') + ')';
+    })) + '.');
+  }
+  if (r.skipped.length) {
+    more.push(r.skipped.length + ' skipped: ' + namesUpToFive_(r.skipped.map(function (x) {
+      return x.lead_id + ' of ' + x.client + ' (' + x.reason + ')';
+    })) + '.');
+  }
+  if (r.notSubscribed) more.push(r.notSubscribed + ' not subscribed in Mailchimp (for example unsubscribed), left as they are.');
+  if (r.left) more.push(r.left + ' left for the next run, because the time ran out.');
+  return r.pushed + ' pushed, ' + r.alreadyPushed + ' already pushed' + (more.length ? '. ' + more.join(' ') : '');
+}
+
+/** Menu item: sends every lead with an email to the Mailchimp audience. A rerun adds no second member. */
+function menuPushLeadsToMailchimp() {
+  const r = pushLeadsToMailchimp();
+  SpreadsheetApp.getActiveSpreadsheet().toast(mailchimpMessage_(r), 'Mailchimp');
 }

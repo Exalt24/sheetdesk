@@ -87,7 +87,9 @@ function httpJson_(url, options) {
         return checkJsonBody_(res, code, o.validate, attempt);
       }
       if (code !== 429 && code < 500) {
-        throw httpError_('HTTP ' + code + ' from ' + url, code, attempt);
+        const refused = httpError_('HTTP ' + code + ' from ' + url, code, attempt);
+        refused.body = errorBodyOf_(res);
+        throw refused;
       }
       lastProblem = 'HTTP ' + code;
       lastStatus = code;
@@ -108,6 +110,20 @@ function httpJson_(url, options) {
     Utilities.sleep(waitMs);
   }
   throw httpError_('Gave up after ' + o.maxAttempts + ' attempts: ' + lastProblem, lastStatus, o.maxAttempts);
+}
+
+/**
+ * The JSON body of an error reply, so a caller can name the title and detail the service gave (Mailchimp
+ * answers a refused member with a 400 that carries both). Null when the body is not JSON.
+ * @param {GoogleAppsScript.URL_Fetch.HTTPResponse} res
+ * @return {*}
+ */
+function errorBodyOf_(res) {
+  try {
+    return JSON.parse(res.getContentText());
+  } catch (e) {
+    return null;
+  }
 }
 
 /**

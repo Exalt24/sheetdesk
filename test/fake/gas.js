@@ -293,6 +293,26 @@ function createWorld(opts = {}) {
       return formatDate(date, tz, pattern);
     },
     getUuid() { return crypto.randomUUID(); },
+    // DOC: computeDigest(algorithm, value[, charset]) returns an array of signed bytes (-128 to 127), and the
+    // algorithm and charset are enum values. STRICT: MD2 is listed in the enum and refused here.
+    DigestAlgorithm: { MD2: 'MD2', MD5: 'MD5', SHA_1: 'SHA_1', SHA_256: 'SHA_256', SHA_384: 'SHA_384', SHA_512: 'SHA_512' },
+    Charset: { US_ASCII: 'US_ASCII', UTF_8: 'UTF_8' },
+    computeDigest(algorithm, value, charset) {
+      const node = { MD5: 'md5', SHA_1: 'sha1', SHA_256: 'sha256', SHA_384: 'sha384', SHA_512: 'sha512' }[algorithm];
+      if (!node) throw gasError('The parameters (' + typeof algorithm + ',' + typeof value + ') do not match the method signature for Utilities.computeDigest.');
+      if (charset !== undefined && !Object.values(Utilities.Charset).includes(charset)) throw gasError('The parameters (' + typeof algorithm + ',' + typeof value + ',' + typeof charset + ') do not match the method signature for Utilities.computeDigest.');
+      let bytes;
+      if (typeof value === 'string') bytes = Buffer.from(value, charset === 'US_ASCII' ? 'ascii' : 'utf8');
+      else if (Array.isArray(value)) bytes = Buffer.from(value.map((b) => b & 255));
+      else throw gasError('The parameters (' + typeof algorithm + ',' + typeof value + ') do not match the method signature for Utilities.computeDigest.');
+      return Array.from(crypto.createHash(node).update(bytes).digest(), (b) => (b > 127 ? b - 256 : b));
+    },
+    // DOC: base64Encode takes a string (encoded as UTF-8 unless a charset is given) or an array of bytes and returns the standard alphabet with padding.
+    base64Encode(data, charset) {
+      if (typeof data === 'string') return Buffer.from(data, charset === 'US_ASCII' ? 'ascii' : 'utf8').toString('base64');
+      if (Array.isArray(data)) return Buffer.from(data.map((b) => b & 255)).toString('base64');
+      throw gasError('The parameters (' + typeof data + ') do not match the method signature for Utilities.base64Encode.');
+    },
     newBlob(data, contentType, name) {
       const b = new Blob(typeof data === 'string' ? Buffer.from(data, 'utf8') : data, contentType || 'text/plain', name);
       return b;

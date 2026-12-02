@@ -93,7 +93,18 @@ const TARGETS = [
   { file: 'AdPlatform.js', within: 'adDroppedOf_', marker: /./, mode: 'all' },
   { file: 'AdPlatform.js', within: 'syncAdCosts', marker: /reasons|unknownIds|dropped|conversions|invalid|duplicates/, mode: 'inner' },
   // the final recall: a blank currency cell on a client whose other rows are in another currency is left out
-  { file: 'Campaigns.js', within: 'readCampaigns_', marker: /foreign|no_currency|isBlankCell_/, mode: 'inner' }
+  { file: 'Campaigns.js', within: 'readCampaigns_', marker: /foreign|no_currency|isBlankCell_/, mode: 'inner' },
+  // the Mailchimp push: the hash, the data center, the body, the stop messages, the log, the run and its toast
+  { file: 'Mailchimp.js', within: 'mailchimpDataCenter_', marker: /./, mode: 'all' },
+  { file: 'Mailchimp.js', within: 'mailchimpMemberHash_', marker: /./, mode: 'all' },
+  { file: 'Mailchimp.js', within: 'mailchimpBody_', marker: /./, mode: 'all' },
+  { file: 'Mailchimp.js', within: 'mailchimpStopped_', marker: /./, mode: 'all' },
+  { file: 'Mailchimp.js', within: 'mailchimpLogKey_', marker: /./, mode: 'all' },
+  { file: 'Mailchimp.js', within: 'appendMailchimpLog_', marker: /./, mode: 'all' },
+  { file: 'Mailchimp.js', within: 'pushLeadsToMailchimp', marker: /todo|result|done|fresh|status|reply|started/, mode: 'inner' },
+  { file: 'Menu.js', within: 'namesUpToFive_', marker: /./, mode: 'all' },
+  { file: 'Menu.js', within: 'mailchimpMessage_', marker: /./, mode: 'all' },
+  { file: 'Menu.js', within: 'menuPushLeadsToMailchimp', marker: /./, mode: 'all' }
 ];
 
 const CONDITIONAL = ['IfStatement', 'ConditionalExpression', 'WhileStatement', 'ForStatement'];

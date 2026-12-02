@@ -17,6 +17,7 @@ const SD = {
     ROLLUP: 'Rollup',
     REPORT_LOG: 'Report Log',
     JOB_LOG: 'Job Log',
+    MAILCHIMP_LOG: 'Mailchimp Log',
     SUMMARY_PREFIX: 'Summary - '
   },
   HEADERS: {
@@ -28,7 +29,8 @@ const SD = {
     CLEAN: ['source_row', 'client', 'channel', 'month', 'date', 'spend_usd', 'clicks', 'conversions', 'status'],
     ROLLUP: ['client', 'month', 'spend_usd', 'clicks', 'conversions', 'rows'],
     REPORT_LOG: ['client', 'month', 'pdf_name', 'pdf_id', 'figures', 'emailed_at', 'updated_at'],
-    JOB_LOG: ['job', 'run', 'started_at', 'ended_at', 'rows_done', 'note']
+    JOB_LOG: ['job', 'run', 'started_at', 'ended_at', 'rows_done', 'note'],
+    MAILCHIMP_LOG: ['client', 'lead_id', 'member_hash', 'status', 'pushed_at']
   },
   // Two columns the intake form fills after created_at. They are not required: a Clients tab without them
   // still works, and the intake form or Set up adds them when the two cells are blank.
@@ -42,6 +44,8 @@ const SD = {
     INTAKE_FORM_ID: 'INTAKE_FORM_ID',
     AD_API_BASE: 'AD_API_BASE',
     AD_API_KEY: 'AD_API_KEY',
+    MAILCHIMP_API_KEY: 'MAILCHIMP_API_KEY',
+    MAILCHIMP_AUDIENCE_ID: 'MAILCHIMP_AUDIENCE_ID',
     BULK_CURSOR: 'BULK_CURSOR'
   },
   PROP_NOTES: {
@@ -53,9 +57,12 @@ const SD = {
     INTAKE_FORM_ID: 'Made by installIntakeTrigger. The client intake form.',
     AD_API_BASE: 'Optional. The base URL of the ad platform API. Without it the stand-in host https://ads.example.test is used, which exists only in the tests.',
     AD_API_KEY: 'Needed to pull ad costs. Sent as a Bearer token.',
+    MAILCHIMP_API_KEY: 'Needed to push leads to Mailchimp. The key from Mailchimp (it ends with a dash and a data center such as us21). Never put it in code or in a cell.',
+    MAILCHIMP_AUDIENCE_ID: 'Needed to push leads to Mailchimp. The id of the audience (list) that receives them, from the audience settings in Mailchimp.',
     BULK_CURSOR: 'Internal. Where the bulk job stands. Do not edit it.'
   },
   AGENCY_NAME: 'Fernwood Digital',
+  MAILCHIMP_TAG_MAX: 100,
   AD_API_DEFAULT_BASE: 'https://ads.example.test',
   FRANKFURTER_BASE: 'https://api.frankfurter.dev/v2/rates',
   MAX_EXEC_MS: 6 * 60 * 1000,

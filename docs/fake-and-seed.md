@@ -26,6 +26,7 @@ Each rule below has one of three sources. **Reference** means the Apps Script re
 | A Document is closed after `saveAndClose`, and a PDF made before saving misses the edits | the reference, and seen in practice |
 | `replaceText` takes an RE2 pattern, so lookahead and backreferences are refused. A `$` in the replacement is refused | the pattern rule is the reference, the `$` rule is deliberately strict |
 | A simple trigger cannot send mail, use Drive, UrlFetchApp or triggers | the reference |
+| `Utilities.computeDigest` (MD5, SHA 1, 256, 384, 512) returns signed bytes, `base64Encode` takes a string or bytes, and the algorithm and charset are enums. MD2 is listed and refused | the reference, and MD2 is strict |
 | `UrlFetchApp` throws on an error status unless `muteHttpExceptions` is set, and the error text follows the real one | seen in practice |
 | The 6 minute limit, enforced at the next service call | the reference |
 

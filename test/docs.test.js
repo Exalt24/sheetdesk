@@ -121,3 +121,25 @@ test('the README and docs/testing.md name the equivalent mutants that the mutati
     assert.ok(!/none was excluded|none were excluded/i.test(text), file + ' does not say that nothing was excluded');
   }
 });
+
+test('the README and docs/mailchimp.md say that the Mailchimp push was tested against a stand-in and not run against a live account, and name the two script properties that the code reads', () => {
+  const readme = read('README.md');
+  const bullet = readme.split('\n').filter((l) => l.startsWith('- **Email marketing.**'));
+  assert.equal(bullet.length, 1, 'one feature line');
+  assert.match(bullet[0], /tested against a stand-in server in the test fake; it has not been run against a live Mailchimp account/);
+  assert.match(readme.split('## Limits')[1].split('## Stack')[0], /The Mailchimp push has not been run against a live Mailchimp account/);
+  assert.match(readme, /\| Email marketing \|.*\[mailchimp\.md\]\(docs\/mailchimp\.md\)/);
+  const doc = read('docs/mailchimp.md');
+  assert.match(doc, /\*\*It has not been run against a live Mailchimp account\.\*\*/);
+  assert.match(doc, /real audience id and the real key go in the script properties, never in the code/);
+  const config = read('src/Config.js');
+  for (const prop of ['MAILCHIMP_API_KEY', 'MAILCHIMP_AUDIENCE_ID']) {
+    assert.ok(config.includes(prop + ": '" + prop + "'"), prop + ' is a property in Config.js');
+    assert.ok(doc.includes('| `' + prop + '` |'), prop + ' is in the table of docs/mailchimp.md');
+    assert.ok(read('docs/maintenance.md').includes(prop), prop + ' is in docs/maintenance.md');
+  }
+  // no key shaped value in the docs or the source: the real key and audience id are never written here
+  for (const file of ['README.md', 'docs/mailchimp.md', 'src/Mailchimp.js', 'src/Config.js']) {
+    assert.ok(!/[0-9a-f]{32}-[a-z]+[0-9]+/.test(read(file)), file + ' holds nothing shaped like a Mailchimp key');
+  }
+});
