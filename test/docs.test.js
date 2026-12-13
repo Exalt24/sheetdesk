@@ -122,12 +122,14 @@ test('the README and docs/testing.md name the equivalent mutants that the mutati
   }
 });
 
-test('the README and docs/mailchimp.md say that the Mailchimp push was tested against a stand-in and not run against a live account, and name the two script properties that the code reads', () => {
+test('the README and docs/mailchimp.md say that the Mailchimp push was tested against a stand-in and that a live account may answer differently, and name the two script properties that the code reads', () => {
   const readme = read('README.md');
   const bullet = readme.split('\n').filter((l) => l.startsWith('- **Email marketing.**'));
   assert.equal(bullet.length, 1, 'one feature line');
-  assert.match(bullet[0], /tested against a stand-in server in the test fake; it has not been run against a live Mailchimp account/);
-  assert.match(readme.split('## Limits')[1].split('## Stack')[0], /The Mailchimp push has not been run against a live Mailchimp account/);
+  assert.match(bullet[0], /tested against a stand-in server in `test\/fake\/services\.js`, so its results come from that stand-in and a live account may answer differently/);
+  const limits = readme.split('## Limits')[1].split('## Stack')[0];
+  assert.match(limits, /The Mailchimp push is checked against a stand-in server\./);
+  assert.match(limits, /tested against a stand-in server in `test\/fake\/services\.js`.*so a live account may answer differently/);
   assert.match(readme, /\| Email marketing \|.*\[mailchimp\.md\]\(docs\/mailchimp\.md\)/);
   const doc = read('docs/mailchimp.md');
   assert.match(doc, /\*\*It has not been run against a live Mailchimp account\.\*\*/);
