@@ -4,7 +4,7 @@
 
 A Mailchimp push for the Leads tab.
 
-- **Sheetdesk, Data, Push leads to Mailchimp** sends each lead with an email to a Mailchimp audience with one `PUT /lists/{audience id}/members/{md5 of the lowercased email}` (Marketing API v3, basic auth, the data center from the key suffix). A rerun updates and never duplicates, a lead Mailchimp refuses is named with Mailchimp's title and detail and skipped while the rest go, and the Mailchimp Log tab remembers what went. The key and the audience id are script properties. Written from Mailchimp's documentation and tested against a stand-in; not run against a live Mailchimp account ([docs/mailchimp.md](docs/mailchimp.md)).
+- **Sheetdesk, Data, Push leads to Mailchimp** sends each lead with an email to a Mailchimp audience with one `PUT /lists/{audience id}/members/{md5 of the lowercased email}` (Marketing API v3, basic auth, the data center from the key suffix). A rerun updates and never duplicates, a lead Mailchimp refuses is named with Mailchimp's title and detail and skipped while the rest go, and the Mailchimp Log tab remembers what went. The key and the audience id are script properties. Written from Mailchimp's documentation and tested against a stand-in, then run on 2026-12-24 against a real free account with the Sheet faked locally (`scripts/mailchimp-live.js`, [docs/mailchimp.md](docs/mailchimp.md)).
 - The HTTP client keeps the JSON body of a refused reply (`error.body`) so a caller can name what the service said. The test fake gained `Utilities.computeDigest`, `base64Encode` and the digest and charset enums.
 
 Changes after a blind recall that reproduced three problems.

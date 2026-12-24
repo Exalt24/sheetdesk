@@ -45,7 +45,7 @@ Only push leads who agreed to get email from you. `status_if_new` is `subscribed
 
 ## How it was tested
 
-Against a stand-in only. `installMailchimp` in `test/fake/services.js` answers the real address shape (`https://<dc>.api.mailchimp.com/3.0/lists/...`), so the data center that the code takes from the key is part of what is tested, and an address on any other host has no route. It was written from Mailchimp's documentation:
+The test suite uses a stand-in. `installMailchimp` in `test/fake/services.js` answers the real address shape (`https://<dc>.api.mailchimp.com/3.0/lists/...`), so the data center that the code takes from the key is part of what is tested, and an address on any other host has no route. It was written from Mailchimp's documentation:
 
 - basic auth with any username and the key (a wrong key, or a key for another data center, is a 401 `API Key Invalid`), an audience it does not hold is a 404 `Resource Not Found`;
 - PUT adds a member when the hash is new and updates it when it is not, keeping the status the member has;
@@ -68,9 +68,27 @@ Against a stand-in only. `installMailchimp` in `test/fake/services.js` answers t
 
 The mutation list has 33 typed mutants and 274 syntax tree mutants for this code (see [testing.md](testing.md)). One example is taking the hash before lowercasing, which a test catches because the stand-in checks the path against the lowercased email.
 
+## The live run
+
+On 2026-12-24, against a free Mailchimp account:
+
+```
+MAILCHIMP_API_KEY=... MAILCHIMP_AUDIENCE_ID=... LIVE_EMAIL=you@yourdomain node scripts/mailchimp-live.js
+```
+
+The script fills a fake Leads tab with six made up leads, runs `pushLeadsToMailchimp()` with real HTTPS behind `UrlFetchApp`, and reads the member list back after each run. Two of the six leads share one address in different letter case.
+
+| Run | Requests | Result | Member list |
+|---|---|---|---|
+| 1 | 4 answered 200, 1 answered 400 | pushed 4, refused 1, skipped 1 (no email) | 3 test members, all `subscribed` |
+| 2 | 1 answered 400 (the refused lead again) | pushed 0, already pushed 4, refused 1 | the same 3 |
+| 3, after clearing the Mailchimp Log tab | 4 answered 200, 1 answered 400 | pushed 4, refused 1 | the same 3, no duplicate |
+
+The script was run twice in full, and the second time found the members already there and added none. The audience also holds the account owner, so Mailchimp counted 4 in all. The refusal for an `@example.com` address read `Invalid Resource`, "... looks fake or invalid, please enter a real email address." The two leads with one address made one member that carries the tags of both clients and both sources.
+
 ## What it does NOT do
 
-- **It has not been run against a live Mailchimp account.** It is written from Mailchimp's documentation and tested against the stand-in above. No account was made for it, so the real replies, the real limits and the real wording of a refusal may differ.
+- **It has not been run inside Google Apps Script against Mailchimp.** The live run below used the local fake for the Sheet, the script properties and `UrlFetchApp`.
 - No OAuth: the key is the credential. A key in a script property is readable by everyone who can edit the script.
 - One audience for every client. The client is a tag, not a separate audience.
 - Only the name and the email are sent, with the client and the source as tags. The phone number is not sent, because a Mailchimp audience has a phone merge field only when someone adds it.

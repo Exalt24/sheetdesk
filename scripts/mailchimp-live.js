@@ -71,6 +71,6 @@ console.log('run 2');
 console.log('  result', shown(p.call('pushLeadsToMailchimp')));
 readBack('run 2');
 console.log('run 3, after deleting the Mailchimp Log tab so every lead is sent again');
-p.sheet('Mailchimp Log').clearContents();
+p.w.run(() => p.sheet('Mailchimp Log').clearContents());
 console.log('  result', shown(p.call('pushLeadsToMailchimp')));
 readBack('run 3');

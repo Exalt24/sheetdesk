@@ -4,8 +4,8 @@
  * https://<dc>.api.mailchimp.com/3.0/lists/{audience id}/members/{subscriber hash}, where the subscriber
  * hash is the MD5 of the lowercased email, so sending the same lead again updates the member and never
  * adds a second one. The key and the audience id are script properties, never code and never a cell.
- * The test fake serves a stand-in for the Mailchimp address shape. This code has not run against a live
- * Mailchimp account: see docs/mailchimp.md.
+ * The tests use a stand-in for the Mailchimp address shape. What has and has not run on a real account
+ * is in docs/mailchimp.md, see The live run
  */
 
 /**
