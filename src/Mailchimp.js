@@ -5,7 +5,7 @@
  * hash is the MD5 of the lowercased email, so sending the same lead again updates the member and never
  * adds a second one. The key and the audience id are script properties, never code and never a cell.
  * The tests use a stand-in for the Mailchimp address shape. What has and has not run on a real account
- * is in docs/mailchimp.md, see The live run
+ * is in docs/mailchimp.md, see The live run.
  */
 
 /**
