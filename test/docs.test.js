@@ -122,13 +122,13 @@ test('the README and docs/testing.md name the equivalent mutants that the mutati
   }
 });
 
-test('the README and docs/mailchimp.md say what ran against a real Mailchimp account and that the push has not run inside Apps Script against it, and name the two script properties that the code reads', () => {
+test('the README and docs/mailchimp.md say what ran against a real Mailchimp account and that the Sheet in that run was a local stand-in, and name the two script properties that the code reads', () => {
   const readme = read('README.md');
   const bullet = readme.split('\n').filter((l) => l.startsWith('- **Email marketing.**'));
   assert.equal(bullet.length, 1, 'one feature line');
   assert.match(bullet[0], /run on 2026-12-24 against a real free Mailchimp account with the Sheet faked locally/);
   const limits = readme.split('## Limits')[1].split('## Stack')[0];
-  assert.match(limits, /The Mailchimp push has not run inside Google Apps Script against Mailchimp\./);
+  assert.match(limits, /How the Mailchimp push was tested\..*the Sheet was the local stand-in and the requests were real HTTPS/);
   assert.match(readme, /\| Email marketing \|.*\[mailchimp\.md\]\(docs\/mailchimp\.md\)/);
   const doc = read('docs/mailchimp.md');
   assert.match(doc, /\*\*It has not been run inside Google Apps Script against Mailchimp\.\*\*/);
